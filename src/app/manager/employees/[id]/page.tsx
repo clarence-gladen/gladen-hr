@@ -17,7 +17,7 @@ export default async function EmployeeDetailPage({
     supabase
       .from("employees")
       .select(
-        "id, full_name, nric_last4, date_of_birth, mobile_number, residency_status, designation, employment_start_date, employment_end_date, base_salary, skill_level, bank_name, bank_account_number, status"
+        "id, full_name, nric_last4, date_of_birth, mobile_number, residency_status, designation, employment_start_date, employment_end_date, base_salary, skill_level, bank_name, bank_account_number, status, work_pass_number, work_pass_expiry"
       )
       .eq("id", id)
       .maybeSingle(),
@@ -51,6 +51,8 @@ export default async function EmployeeDetailPage({
     bank_name: data.bank_name,
     bank_account_number: data.bank_account_number,
     status: data.status as EmployeeStatus,
+    work_pass_number: data.work_pass_number,
+    work_pass_expiry: data.work_pass_expiry,
   };
 
   const rawDocs = rawDocsRes.data ?? [];

@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { todaySG } from "@/lib/utils/date";
 import { anniversaryMonths, hasAnniversaryIn } from "@/lib/hr/anniversaries";
+import { buildExpiryList, loadExpirySources, needsAttention } from "@/lib/hr/expiries";
 import { DashboardClient } from "./dashboard-client";
 
 const SG = "Asia/Singapore";
@@ -31,7 +32,7 @@ export default async function ManagerDashboardPage() {
   const greetingKey =
     hour < 12 ? "dashboard.goodMorning" : hour < 18 ? "dashboard.goodAfternoon" : "dashboard.goodEvening";
 
-  const [employeesRes, onLeaveTodayRes, pendingRes, profileRes, announcementsRes, allEmpsRes] =
+  const [employeesRes, onLeaveTodayRes, pendingRes, profileRes, announcementsRes, allEmpsRes, expirySources] =
     await Promise.all([
       supabase.from("employees").select("id", { count: "exact", head: true }).eq("status", "active"),
       supabase
@@ -48,6 +49,7 @@ export default async function ManagerDashboardPage() {
         .order("created_at", { ascending: false })
         .limit(2),
       supabase.from("employees").select("employment_start_date").eq("status", "active"),
+      loadExpirySources(supabase),
     ]);
 
   const onLeaveToday = (onLeaveTodayRes.data ?? []).map((row) => {
@@ -64,6 +66,10 @@ export default async function ManagerDashboardPage() {
     months.some((m) => hasAnniversaryIn(emp.employment_start_date, m))
   ).length;
 
+  // Passes, licences and contracts expired or due within the alert window.
+  const expiries = buildExpiryList(expirySources, todayStr);
+  const expiringSoon = expiries.items.filter(needsAttention);
+
   return (
     <DashboardClient
       firstName={firstName}
@@ -74,6 +80,8 @@ export default async function ManagerDashboardPage() {
       pendingApprovals={pendingRes.count ?? 0}
       announcements={announcementsRes.data ?? []}
       anniversaryCount={anniversaryCount}
+      expiringSoon={expiringSoon}
+      missingPassCount={expiries.missingPass.length}
     />
   );
 }

@@ -13,7 +13,7 @@ export default async function EditEmployeePage({
   const { data: employee } = await supabase
     .from("employees")
     .select(
-      "full_name, date_of_birth, mobile_number, residency_status, spr_effective_date, designation, employment_start_date, base_salary, skill_level, bank_name, bank_account_number, work_days_per_week, feature_checkin, feature_checklist"
+      "full_name, date_of_birth, mobile_number, residency_status, spr_effective_date, work_pass_number, work_pass_expiry, designation, employment_start_date, base_salary, skill_level, bank_name, bank_account_number, work_days_per_week, feature_checkin, feature_checklist"
     )
     .eq("id", id)
     .maybeSingle();
@@ -27,6 +27,8 @@ export default async function EditEmployeePage({
     mobileNumber: employee.mobile_number.replace(/^65/, ""),
     residencyStatus: employee.residency_status,
     sprEffectiveDate: employee.spr_effective_date ?? "",
+    workPassNumber: employee.work_pass_number ?? "",
+    workPassExpiry: employee.work_pass_expiry ?? "",
     designation: employee.designation ?? "",
     employmentStartDate: employee.employment_start_date,
     baseSalary: String(employee.base_salary),

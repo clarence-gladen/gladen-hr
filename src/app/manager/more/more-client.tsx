@@ -13,7 +13,7 @@ interface Tile {
   /** Subtitle used instead of descKey when `count` is above zero, e.g. "2 pending". */
   countKey?: string;
   /** Which badge count from the server applies to this tile. */
-  countName?: "onSite" | "pendingAdvances";
+  countName?: "onSite" | "pendingAdvances" | "expiring";
   /** Rarely-used destinations sit quieter than daily ones. */
   quiet?: boolean;
 }
@@ -44,6 +44,14 @@ const GROUPS: Group[] = [
     labelKey: "more.groupPeoplePay",
     tiles: [
       {
+        href: "/manager/expiries",
+        icon: "⏳",
+        labelKey: "more.expiries",
+        descKey: "more.expiriesDesc",
+        countKey: "more.expiriesDue",
+        countName: "expiring",
+      },
+      {
         href: "/manager/salary-advances",
         icon: "💵",
         labelKey: "more.salaryAdvances",
@@ -68,6 +76,7 @@ const GROUPS: Group[] = [
 export interface MoreCounts {
   onSite: number;
   pendingAdvances: number;
+  expiring: number;
 }
 
 export function ManagerMoreClient({ counts }: { counts: MoreCounts }) {

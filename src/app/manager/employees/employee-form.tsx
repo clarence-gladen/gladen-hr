@@ -16,6 +16,8 @@ export interface EmployeeFormDefaults {
   mobileNumber: string;
   residencyStatus: ResidencyStatus;
   sprEffectiveDate: string;
+  workPassNumber: string;
+  workPassExpiry: string;
   designation: string;
   employmentStartDate: string;
   baseSalary: string;
@@ -34,6 +36,8 @@ const EMPTY_DEFAULTS: EmployeeFormDefaults = {
   mobileNumber: "",
   residencyStatus: "citizen",
   sprEffectiveDate: "",
+  workPassNumber: "",
+  workPassExpiry: "",
   designation: "",
   employmentStartDate: "",
   baseSalary: "",
@@ -175,6 +179,38 @@ export function EmployeeForm({
                 rates. Leave blank if the employee is a 3rd-year+ PR.
               </p>
             </div>
+          )}
+
+          {(residency === "work_permit" || residency === "s_pass") && (
+            <>
+              <div>
+                <label className={labelClass} htmlFor="workPassNumber">
+                  {residency === "s_pass" ? "S Pass number" : "Work permit number"}
+                </label>
+                <input
+                  id="workPassNumber"
+                  name="workPassNumber"
+                  type="text"
+                  defaultValue={defaultValues.workPassNumber}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className={labelClass} htmlFor="workPassExpiry">
+                  Pass expiry date
+                </label>
+                <input
+                  type="date"
+                  id="workPassExpiry"
+                  name="workPassExpiry"
+                  defaultValue={defaultValues.workPassExpiry}
+                  className={inputClass}
+                />
+                <p className="mt-1 text-sm text-foreground/60">
+                  Shown on the Expiry tracker and home page from 90 days before it expires.
+                </p>
+              </div>
+            </>
           )}
 
           <div>

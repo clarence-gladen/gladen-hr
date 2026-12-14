@@ -13,6 +13,8 @@ interface EmployeeFormValues {
   mobileNumber: string;
   residencyStatus: ResidencyStatus;
   sprEffectiveDate: string;
+  workPassNumber: string;
+  workPassExpiry: string;
   designation: string;
   employmentStartDate: string;
   baseSalary: string;
@@ -32,6 +34,8 @@ function readForm(formData: FormData): EmployeeFormValues {
     mobileNumber: String(formData.get("mobileNumber") ?? "").replace(/\D/g, ""),
     residencyStatus: String(formData.get("residencyStatus") ?? "citizen") as ResidencyStatus,
     sprEffectiveDate: String(formData.get("sprEffectiveDate") ?? ""),
+    workPassNumber: String(formData.get("workPassNumber") ?? "").trim().toUpperCase(),
+    workPassExpiry: String(formData.get("workPassExpiry") ?? ""),
     designation: String(formData.get("designation") ?? "").trim(),
     employmentStartDate: String(formData.get("employmentStartDate") ?? ""),
     baseSalary: String(formData.get("baseSalary") ?? "0"),
@@ -41,6 +45,15 @@ function readForm(formData: FormData): EmployeeFormValues {
     workDaysPerWeek: Number(formData.get("workDaysPerWeek") ?? 5) === 6 ? 6 : 5,
     featureCheckin: formData.get("featureCheckin") === "on",
     featureChecklist: formData.get("featureChecklist") === "on",
+  };
+}
+
+/** Work pass fields only apply to foreign workers; cleared for citizens and PRs. */
+function workPassColumns(values: EmployeeFormValues) {
+  const foreign = values.residencyStatus === "work_permit" || values.residencyStatus === "s_pass";
+  return {
+    work_pass_number: foreign && values.workPassNumber ? values.workPassNumber : null,
+    work_pass_expiry: foreign && values.workPassExpiry ? values.workPassExpiry : null,
   };
 }
 
@@ -77,6 +90,7 @@ export async function createEmployeeAction(
         values.residencyStatus === "pr" && values.sprEffectiveDate
           ? values.sprEffectiveDate
           : null,
+      ...workPassColumns(values),
       designation: values.designation || null,
       employment_start_date: values.employmentStartDate,
       base_salary: Number(values.baseSalary) || 0,
@@ -121,6 +135,7 @@ export async function updateEmployeeAction(
       values.residencyStatus === "pr" && values.sprEffectiveDate
         ? values.sprEffectiveDate
         : null,
+    ...workPassColumns(values),
     designation: values.designation || null,
     employment_start_date: values.employmentStartDate,
     base_salary: Number(values.baseSalary) || 0,

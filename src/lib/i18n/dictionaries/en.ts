@@ -70,6 +70,10 @@ const en = {
     hrs: "hrs",
   },
   dashboard: {
+    expiringSoon: "Expiring soon",
+    daysLeft: "{n}d left",
+    expiredAgo: "Expired {n}d ago",
+    missingPassDates: "{n} foreign workers have no pass expiry recorded",
     managerTitle: "Manager Dashboard",
     employeeTitle: "My Dashboard",
     greeting: "Welcome back",
@@ -95,6 +99,9 @@ const en = {
     viewLeaveCalendar: "View Leave Calendar",
   },
   more: {
+    expiries: "Expiry tracker",
+    expiriesDesc: "Passes, licences, contracts",
+    expiriesDue: "{n} due soon",
     managerTitle: "More",
     groupSiteOps: "Site operations",
     groupPeoplePay: "People & pay",

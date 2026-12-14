@@ -47,4 +47,6 @@ export interface EmployeeDetail {
   bank_name: string | null;
   bank_account_number: string | null;
   status: EmployeeStatus;
+  work_pass_number?: string | null;
+  work_pass_expiry?: string | null;
 }

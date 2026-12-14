@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/language-provider";
 import type { LeaveType } from "@/lib/types/database";
+import type { ExpiryItem } from "@/lib/hr/expiries";
+import { fmtDate } from "@/lib/utils/date";
 import { NotificationBell } from "@/components/notification-bell";
 import { LanguageToggle } from "@/components/language-toggle";
 import { createClient } from "@/lib/supabase/client";
@@ -80,6 +82,8 @@ export function DashboardClient({
   pendingApprovals,
   announcements,
   anniversaryCount,
+  expiringSoon,
+  missingPassCount,
 }: {
   firstName: string | null;
   greetingKey: string;
@@ -89,6 +93,8 @@ export function DashboardClient({
   pendingApprovals: number;
   announcements: Announcement[];
   anniversaryCount: number;
+  expiringSoon: ExpiryItem[];
+  missingPassCount: number;
 }) {
   const { t } = useLanguage();
   const router = useRouter();
@@ -172,6 +178,48 @@ export function DashboardClient({
             />
           </div>
         </div>
+
+        {/* Expiring soon — only shown when something needs action. */}
+        {(expiringSoon.length > 0 || missingPassCount > 0) && (
+          <div className="g-panel border-attention-line">
+            <div className="g-panel-head">
+              <p className="text-[13.5px] font-semibold text-attention">
+                {t("dashboard.expiringSoon")}
+                {expiringSoon.length > 0 && <span className="g-num"> · {expiringSoon.length}</span>}
+              </p>
+              <Link href="/manager/expiries" className="text-[13px] font-semibold text-brand">
+                {t("dashboard.viewAll")}
+              </Link>
+            </div>
+            <ul>
+              {expiringSoon.slice(0, 3).map((item) => (
+                <li key={item.key} className="g-row">
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium">{item.title}</span>
+                    <span className="block text-[12px] text-muted">{fmtDate(item.expiryDate)}</span>
+                  </span>
+                  <span className={`g-pill shrink-0 ${item.daysLeft <= 30 ? "g-pill-critical" : "g-pill-attention"}`}>
+                    {item.daysLeft < 0
+                      ? t("dashboard.expiredAgo", { n: -item.daysLeft })
+                      : t("dashboard.daysLeft", { n: item.daysLeft })}
+                  </span>
+                </li>
+              ))}
+              {expiringSoon.length > 3 && (
+                <li className="g-row text-[12.5px] text-muted">
+                  {t("dashboard.moreCount", { n: expiringSoon.length - 3 })}
+                </li>
+              )}
+              {missingPassCount > 0 && (
+                <li>
+                  <Link href="/manager/expiries" className="g-row text-[12.5px] text-attention">
+                    {t("dashboard.missingPassDates", { n: missingPassCount })}
+                  </Link>
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
 
         {/* On leave today */}
         <div className="g-panel">

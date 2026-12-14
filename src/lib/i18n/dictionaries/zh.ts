@@ -72,6 +72,10 @@ const zh: Partial<Dictionary> = {
     hrs: "小时",
   },
   dashboard: {
+    expiringSoon: "即将到期",
+    daysLeft: "剩 {n} 天",
+    expiredAgo: "已过期 {n} 天",
+    missingPassDates: "{n} 名外籍员工未填写准证到期日",
     managerTitle: "管理仪表板",
     employeeTitle: "我的仪表板",
     greeting: "欢迎回来",
@@ -97,6 +101,9 @@ const zh: Partial<Dictionary> = {
     viewLeaveCalendar: "查看请假日历",
   },
   more: {
+    expiries: "到期提醒",
+    expiriesDesc: "准证、执照、合同",
+    expiriesDue: "{n} 项即将到期",
     managerTitle: "更多",
     groupSiteOps: "现场运营",
     groupPeoplePay: "人事与薪酬",

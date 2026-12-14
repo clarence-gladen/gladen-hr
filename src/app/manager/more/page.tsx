@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { todaySG } from "@/lib/utils/date";
+import { buildExpiryList, loadExpirySources, needsAttention } from "@/lib/hr/expiries";
 import { ManagerMoreClient, type MoreCounts } from "./more-client";
 
 /**
@@ -11,7 +12,7 @@ export default async function ManagerMorePage() {
   const supabase = await createClient();
   const todayStr = todaySG();
 
-  const [eventsRes, advancesRes] = await Promise.all([
+  const [eventsRes, advancesRes, expirySources] = await Promise.all([
     supabase
       .from("attendance_events")
       .select("employee_id, contract_id, event_type, occurred_at")
@@ -24,6 +25,7 @@ export default async function ManagerMorePage() {
       .from("salary_advances")
       .select("id", { count: "exact", head: true })
       .eq("status", "pending"),
+    loadExpirySources(supabase),
   ]);
 
   // On site now = the latest accepted event today for an employee+site pair
@@ -37,6 +39,7 @@ export default async function ManagerMorePage() {
   const counts: MoreCounts = {
     onSite: [...latest.values()].filter((type) => type === "check_in").length,
     pendingAdvances: advancesRes.count ?? 0,
+    expiring: buildExpiryList(expirySources, todayStr).items.filter(needsAttention).length,
   };
 
   return <ManagerMoreClient counts={counts} />;

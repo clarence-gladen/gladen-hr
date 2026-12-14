@@ -10,7 +10,8 @@ import { cancelLeaveRequestAction, editLeaveRequestAction, editApprovedLeaveRequ
 import { LeaveHistoryTable } from "@/components/leave-history-table";
 import type { LeaveYearHistory } from "@/lib/leave/balances";
 import type { EmployeeDetail, ResidencyStatus, SkillLevel, LeaveType, ApprovalStatus } from "@/lib/types/database";
-import { fmtDate } from "@/lib/utils/date";
+import { fmtDate, todaySG } from "@/lib/utils/date";
+import { daysUntil, ALERT_WINDOW_DAYS } from "@/lib/hr/expiries";
 import { EmployeeDocumentsSection, type EmployeeDocumentRow } from "./employee-documents-section";
 
 export interface EmployeeLeaveRow {
@@ -189,6 +190,30 @@ function Row({ label, value }: { label: string; value: string | null | undefined
   );
 }
 
+/** Pass expiry with a days-left hint; prompts to add one when missing. */
+function WorkPassExpiryRow({ expiry, editHref }: { expiry: string | null; editHref: string }) {
+  if (!expiry) {
+    return (
+      <div className="flex items-start justify-between gap-4 py-3 border-b border-black/5 last:border-0">
+        <p className="text-sm text-foreground/60 shrink-0">Pass expiry</p>
+        <Link href={editHref} className="text-sm font-semibold text-attention">Not recorded · Add</Link>
+      </div>
+    );
+  }
+  const days = daysUntil(expiry, todaySG());
+  const tone =
+    days <= 30 ? "text-red-700" : days <= ALERT_WINDOW_DAYS ? "text-attention" : "text-foreground/50";
+  const hint = days < 0 ? `expired ${-days}d ago` : days === 0 ? "expires today" : `${days}d left`;
+  return (
+    <div className="flex items-start justify-between gap-4 py-3 border-b border-black/5 last:border-0">
+      <p className="text-sm text-foreground/60 shrink-0">Pass expiry</p>
+      <p className="text-sm font-medium text-foreground text-right">
+        {fmtDate(expiry)} <span className={`text-[12.5px] font-semibold ${tone}`}>· {hint}</span>
+      </p>
+    </div>
+  );
+}
+
 export function EmployeeDetailClient({
   employee,
   leaveHistory = [],
@@ -315,6 +340,12 @@ export function EmployeeDetailClient({
           <Row label={t("employees.dateOfBirth")} value={fmtDate(employee.date_of_birth)} />
           <Row label={t("employees.mobileNumber")} value={`+${employee.mobile_number}`} />
           <Row label={t("employees.residencyStatus")} value={residencyLabel[employee.residency_status]} />
+          {(employee.residency_status === "work_permit" || employee.residency_status === "s_pass") && (
+            <>
+              <Row label="Pass number" value={employee.work_pass_number} />
+              <WorkPassExpiryRow expiry={employee.work_pass_expiry ?? null} editHref={`/manager/employees/${employee.id}/edit`} />
+            </>
+          )}
         </div>
 
         {/* Employment info */}
