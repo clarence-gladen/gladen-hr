@@ -51,7 +51,11 @@ All SQL RPCs must use `ltrim(p_phone, '+')` to strip the `+` before comparing.
 - `set_user_role(p_phone, p_role)` — grants/revokes manager role. If user not in `auth.users`, adds to `pending_manager_phones` whitelist and returns `'pending'`.
 - `remove_manager_access(p_user_id uuid, p_phone text)` — uses UUID directly (avoids phone format issues). For pending entries (null UUID), deletes from `pending_manager_phones`.
 - `get_manager_phones()` returns `(phone, user_id, status)` — status is `'active'` or `'pending'`.
-- `check_employee_phone(p_phone)` — called at login to validate number. Checks employees, auth.users, and pending_manager_phones.
+- `check_employee_phone(p_phone)` — called at login to validate number. Checks **active** employees, auth.users, and pending_manager_phones.
+- Offboarding: `current_employee_id()` returns null for inactive employees, so all employee-side RLS shuts off; marking an employee inactive deletes their auth sessions (trigger `employees_sign_out_on_offboard`). See migration 0049.
+
+## Backups
+- `scripts/backup/backup-hr.sh` — weekly (launchd `sg.gladen.hr-backup`, Mon 10:00) encrypted .dmg of DB dump + Storage files + .env.local, saved to `~/Gladen Backups/HR App` and iCloud Drive `Gladen Backups/HR App`. Secrets live in the login Keychain (`gladen-hr-backup-*`). Log: `~/Library/Logs/gladen-hr-backup.log`.
 - `handle_new_user()` trigger — fires on new auth.users INSERT, checks whitelist and sets role to `manager` if found.
 
 ### Leave System

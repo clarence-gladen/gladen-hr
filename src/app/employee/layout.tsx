@@ -27,7 +27,7 @@ export default async function EmployeeLayout({
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role, employees(is_supervisor)")
     .eq("id", auth.user.id)
@@ -40,6 +40,13 @@ export default async function EmployeeLayout({
   const employee = Array.isArray(profile?.employees)
     ? profile?.employees[0]
     : profile?.employees;
+
+  // RLS hides the employee row once staff are marked inactive, so an
+  // offboarded login lands here with no employee — sign it out.
+  if (!profileError && !employee) {
+    await supabase.auth.signOut();
+    redirect("/login");
+  }
   const isSupervisor = Boolean(employee?.is_supervisor);
 
   const items: NavItem[] = isSupervisor

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Runs the HR app backup every Monday at 10:00 (or at next wake if the Mac was asleep).
+  Install:  cp scripts/backup/sg.gladen.hr-backup.plist ~/Library/LaunchAgents/
+            launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/sg.gladen.hr-backup.plist
+  Run now:  launchctl kickstart gui/$(id -u)/sg.gladen.hr-backup
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>sg.gladen.hr-backup</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>/Users/Clarence/gladen-hr/scripts/backup/backup-hr.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Weekday</key>
+    <integer>1</integer>
+    <key>Hour</key>
+    <integer>10</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/Users/Clarence/Library/Logs/gladen-hr-backup.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/Clarence/Library/Logs/gladen-hr-backup.log</string>
+</dict>
+</plist>
